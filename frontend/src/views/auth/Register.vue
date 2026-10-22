@@ -3,7 +3,7 @@
     <!-- Header Title -->
     <div>
       <h1 class="text-3xl font-extrabold text-neutral-900 tracking-tight">Daftar Akun</h1>
-      <p class="text-sm text-neutral-500 mt-1.5">Buat akun permohonan atau penilaian dokumen</p>
+      <p class="text-sm text-neutral-500 mt-1.5">Buat akun untuk mengajukan dokumen</p>
     </div>
 
     <!-- Error Message Alert -->
@@ -41,32 +41,6 @@
         />
       </div>
 
-      <!-- Role Selection -->
-      <div class="space-y-1.5">
-        <label class="text-xs font-semibold text-neutral-700">Pilih Peran Akun *</label>
-        <div class="grid grid-cols-2 gap-3">
-          <div
-            @click="form.role = 'pemohon'"
-            class="p-3 rounded-lg border-2 cursor-pointer transition-all flex flex-col items-center gap-1 text-center select-none"
-            :class="form.role === 'pemohon' ? 'border-[#3b49f5] bg-[#3b49f5]/5 text-[#3b49f5]' : 'border-neutral-200 hover:border-neutral-400 text-neutral-600'"
-          >
-            <FileEdit class="w-5 h-5" />
-            <span class="text-xs font-bold">Pemohon</span>
-            <span class="text-[10px] text-neutral-400">Ajukan dokumen</span>
-          </div>
-
-          <div
-            @click="form.role = 'penilai'"
-            class="p-3 rounded-lg border-2 cursor-pointer transition-all flex flex-col items-center gap-1 text-center select-none"
-            :class="form.role === 'penilai' ? 'border-[#3b49f5] bg-[#3b49f5]/5 text-[#3b49f5]' : 'border-neutral-200 hover:border-neutral-400 text-neutral-600'"
-          >
-            <Shield class="w-5 h-5" />
-            <span class="text-xs font-bold">Penilai</span>
-            <span class="text-[10px] text-neutral-400">Review dokumen</span>
-          </div>
-        </div>
-      </div>
-
       <!-- Password -->
       <div class="space-y-1.5">
         <label class="text-xs font-semibold text-neutral-700" for="reg-password">Kata Sandi</label>
@@ -75,7 +49,7 @@
             id="reg-password"
             v-model="form.password"
             :type="showPassword ? 'text' : 'password'"
-            placeholder="Minimal 8 karakter"
+            placeholder="Min. 8 karakter, huruf besar & angka"
             class="h-11 pr-10 rounded-lg border-neutral-200 text-sm focus-visible:ring-1 focus-visible:ring-[#3b49f5] focus-visible:border-[#3b49f5]"
             required
             autocomplete="new-password"
@@ -143,7 +117,7 @@ import { ref, reactive, computed } from 'vue'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { Alert, AlertDescription } from '@/components/ui/alert'
-import { Eye, EyeOff, FileEdit, Shield, Loader2 } from 'lucide-vue-next'
+import { Eye, EyeOff, Loader2 } from 'lucide-vue-next'
 import { useAuthStore } from '@/stores/auth'
 import type { RegisterData } from '@/types'
 
@@ -156,7 +130,6 @@ const form = reactive<RegisterData>({
   email: '',
   password: '',
   password_confirmation: '',
-  role: 'pemohon',
 })
 
 const passwordMismatch = computed(() =>

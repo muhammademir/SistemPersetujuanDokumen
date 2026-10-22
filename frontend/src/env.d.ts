@@ -14,6 +14,8 @@ declare module 'vue3-apexcharts' {
 
 interface ImportMetaEnv {
   readonly VITE_API_BASE_URL: string
+  readonly VITE_API_ORIGIN: string
+  readonly VITE_APP_NAME?: string
 }
 
 interface ImportMeta {

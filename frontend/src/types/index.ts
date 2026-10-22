@@ -83,7 +83,6 @@ export interface RegisterData {
   email: string
   password: string
   password_confirmation: string
-  role: 'pemohon' | 'penilai'
 }
 
 export interface ApiResponse<T = any> {

@@ -16,8 +16,10 @@ Route::get('/user', function (Request $request) {
 })->middleware('auth:sanctum');
 
 Route::prefix('v1')->group(function () {
-    Route::post('register', [AuthController::class, 'register']);
-    Route::post('login',    [AuthController::class, 'login']);
+    Route::post('register', [AuthController::class, 'register'])
+        ->middleware('throttle:6,1');
+    Route::post('login', [AuthController::class, 'login'])
+        ->middleware('throttle:login');
 
     Route::middleware('auth:sanctum')->group(function () {
         Route::get('me',      [AuthController::class, 'me']);
@@ -33,6 +35,9 @@ Route::prefix('v1')->group(function () {
         });
 
         Route::get('dashboard/summary', [DashboardController::class, 'summary']);
-        Route::get('export/applications', [ExportController::class, 'applications']);
+
+        Route::middleware('permission:export.data')->group(function () {
+            Route::get('export/applications', [ExportController::class, 'applications']);
+        });
     });
 });

@@ -57,10 +57,17 @@ public function statusLogs(): HasMany
 public function scopeStatus($query, ?string $status)
 {
     return $query->when($status && $status !== 'all', function ($q) use ($status) {
+        $allowed = array_column(ApplicationStatus::cases(), 'value');
+
         if (str_contains($status, ',')) {
-            $statuses = array_filter(explode(',', $status));
-            $q->whereIn('status', $statuses);
-        } else {
+            $statuses = array_values(array_intersect(
+                array_filter(explode(',', $status)),
+                $allowed
+            ));
+            if ($statuses !== []) {
+                $q->whereIn('status', $statuses);
+            }
+        } elseif (in_array($status, $allowed, true)) {
             $q->where('status', $status);
         }
     });

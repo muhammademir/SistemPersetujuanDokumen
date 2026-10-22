@@ -1,9 +1,9 @@
 <?php
 
+use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
-use Illuminate\Http\Request;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use App\Exceptions\TransitionNotAllowedException;
 
@@ -18,6 +18,8 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->statefulApi();
 
+        $middleware->append(SecurityHeaders::class);
+
         $middleware->alias([
             'role'       => \Spatie\Permission\Middleware\RoleMiddleware::class,
             'permission' => \Spatie\Permission\Middleware\PermissionMiddleware::class,
@@ -25,12 +27,12 @@ return Application::configure(basePath: dirname(__DIR__))
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->render(function (TransitionNotAllowedException $e, $request) {
-        return response()->json(['message' => $e->getMessage()], 422);
-    });
+            return response()->json(['message' => $e->getMessage()], 422);
+        });
 
-    $exceptions->render(function (ModelNotFoundException $e, $request) {
-        if ($request->is('api/*')) {
-            return response()->json(['message' => 'Data tidak ditemukan.'], 404);
-        }
-    });
+        $exceptions->render(function (ModelNotFoundException $e, $request) {
+            if ($request->is('api/*')) {
+                return response()->json(['message' => 'Data tidak ditemukan.'], 404);
+            }
+        });
     })->create();

@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\ApplicationStatus;
 use App\Models\Application;
 use App\Models\User;
 use Illuminate\Support\Facades\Cache;
@@ -15,9 +16,18 @@ class DashboardService
         $fetchData = function () use ($user) {
             $isPemohon = $user->hasRole('pemohon');
 
+            $scope = function ($q) use ($user, $isPemohon) {
+                if ($isPemohon) {
+                    $q->where('applicant_id', $user->id);
+                } else {
+                    // Penilai: exclude drafts (same visibility as application index)
+                    $q->where('status', '!=', ApplicationStatus::Draft->value);
+                }
+            };
+
             $byStatus = Application::query()
                 ->selectRaw('status, COUNT(*) as total')
-                ->when($isPemohon, fn ($q) => $q->where('applicant_id', $user->id))
+                ->tap($scope)
                 ->groupBy('status')
                 ->pluck('total', 'status')
                 ->map(fn ($val) => (int) $val)
@@ -25,7 +35,7 @@ class DashboardService
 
             $monthly = Application::query()
                 ->selectRaw("TO_CHAR(created_at, 'YYYY-MM') as period, COUNT(*) as total")
-                ->when($isPemohon, fn ($q) => $q->where('applicant_id', $user->id))
+                ->tap($scope)
                 ->where('created_at', '>=', now()->subMonths(12))
                 ->groupBy('period')
                 ->orderBy('period')
@@ -34,7 +44,7 @@ class DashboardService
 
             $avgDays = Application::query()
                 ->whereNotNull('decided_at')
-                ->when($isPemohon, fn ($q) => $q->where('applicant_id', $user->id))
+                ->tap($scope)
                 ->selectRaw('AVG(EXTRACT(EPOCH FROM (decided_at - submitted_at)) / 86400) as avg_days')
                 ->value('avg_days');
 

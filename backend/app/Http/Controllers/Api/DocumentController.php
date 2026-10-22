@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
 use App\Models\Application;
 use App\Http\Requests\Document\StoreDocumentRequest;
 use App\Jobs\ProcessDocumentUpload;
@@ -15,21 +14,24 @@ class DocumentController extends Controller
 
     public function store(StoreDocumentRequest $request, Application $application)
     {
+        // ApplicationPolicy::update already restricts to owner + draft/revision_required
         $this->authorize('update', $application);
 
         $saved = collect($request->file('files'))->map(function ($file) use ($application, $request) {
             $path = $file->store("applications/{$application->id}", 'local');
 
+            $safeName = basename(str_replace(["\0", '/', '\\'], '', $file->getClientOriginalName()));
+
             $doc = $application->documents()->create([
                 'uploaded_by'     => $request->user()->id,
-                'original_name'   => $file->getClientOriginalName(),
+                'original_name'   => $safeName !== '' ? $safeName : 'document',
                 'path'            => $path,
                 'mime_type'       => $file->getMimeType(),
                 'size_bytes'      => $file->getSize(),
                 'revision_number' => $application->revision_count,
             ]);
 
-            ProcessDocumentUpload::dispatch($doc);   // checksum + thumbnail di background
+            ProcessDocumentUpload::dispatch($doc);
 
             return [
                 'id'              => $doc->id,
@@ -42,7 +44,7 @@ class DocumentController extends Controller
         });
 
         return response()->json([
-            'data' => $saved
+            'data' => $saved,
         ]);
     }
 }

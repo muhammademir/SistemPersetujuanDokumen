@@ -49,9 +49,11 @@ class AuthController extends Controller
             'password' => Hash::make($request->password),
         ]);
 
-        $user->assignRole($request->role ?? 'pemohon');
+        // Public registration always creates pemohon; penilai must be provisioned by admin.
+        $user->assignRole('pemohon');
 
         Auth::login($user);
+        $request->session()->regenerate();
 
         return response()->json([
             'user' => new UserResource($user->load('roles')),

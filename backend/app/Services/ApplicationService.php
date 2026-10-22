@@ -137,7 +137,7 @@ class ApplicationService
         try {
             Cache::tags(['dashboard'])->flush();
         } catch (\Throwable $e) {
-            Cache::flush();
+            // Avoid Cache::flush() which wipes the entire store
         }
     }
 }

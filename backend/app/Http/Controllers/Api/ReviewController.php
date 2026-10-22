@@ -2,12 +2,14 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Enums\ApplicationStatus;
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
+use App\Http\Resources\ApplicationResource;
 use App\Models\Application;
 use App\Models\ApplicationReview;
 use App\Services\ReviewService;
-use App\Http\Resources\ApplicationResource;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class ReviewController extends Controller
 {
@@ -16,8 +18,12 @@ class ReviewController extends Controller
     public function store(Request $request, Application $application)
     {
         $validated = $request->validate([
-            'decision' => ['required', 'string', 'in:approved,rejected,revision_required'],
-            'note'     => ['nullable', 'string'],
+            'decision' => ['required', 'string', Rule::in([
+                ApplicationStatus::Approved->value,
+                ApplicationStatus::Rejected->value,
+                ApplicationStatus::RevisionRequired->value,
+            ])],
+            'note' => ['nullable', 'string', 'max:5000'],
         ]);
 
         try {

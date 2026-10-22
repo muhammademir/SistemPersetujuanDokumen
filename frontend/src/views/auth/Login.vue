@@ -88,33 +88,6 @@
           <span class="text-xs">↗</span>
         </router-link>
       </div>
-
-      <!-- Demo Accounts Helper (Subtle) -->
-      <div class="mt-8 pt-5 border-t border-dashed border-neutral-200 text-center">
-        <span class="text-[11px] font-semibold text-neutral-400 uppercase tracking-wider block mb-2.5">
-          Akun Demo Cepat
-        </span>
-        <div class="flex items-center justify-center gap-2">
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            class="h-8 text-xs font-medium text-neutral-600 rounded-md border-neutral-200 hover:bg-neutral-50"
-            @click="fillDemo('pemohon')"
-          >
-            Demo Pemohon
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            class="h-8 text-xs font-medium text-neutral-600 rounded-md border-neutral-200 hover:bg-neutral-50"
-            @click="fillDemo('penilai')"
-          >
-            Demo Penilai
-          </Button>
-        </div>
-      </div>
     </form>
   </div>
 </template>
@@ -138,16 +111,6 @@ const form = reactive<LoginCredentials>({
   email: '',
   password: '',
 })
-
-function fillDemo(role: 'pemohon' | 'penilai') {
-  if (role === 'pemohon') {
-    form.email = 'pemohon@demo.test'
-    form.password = 'password'
-  } else {
-    form.email = 'penilai@demo.test'
-    form.password = 'password'
-  }
-}
 
 function handleForgotPassword() {
   alert('Silakan hubungi administrator sistem untuk reset kata sandi akun Anda.')

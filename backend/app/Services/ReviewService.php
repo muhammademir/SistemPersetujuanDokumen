@@ -70,7 +70,7 @@ class ReviewService
             try {
                 Cache::tags(['dashboard'])->flush();
             } catch (\Throwable $e) {
-                Cache::flush();
+                Cache::forget("dashboard:summary:{$reviewer->id}");
             }
 
             return $application->fresh(['reviews', 'statusLogs']);

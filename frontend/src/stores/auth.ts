@@ -4,6 +4,11 @@ import api from '@/plugins/axios'
 import type { User, LoginCredentials, RegisterData } from '@/types'
 import router from '@/router'
 
+const API_ORIGIN = import.meta.env.VITE_API_ORIGIN
+  || (import.meta.env.VITE_API_BASE_URL
+    ? new URL(import.meta.env.VITE_API_BASE_URL).origin
+    : 'http://localhost:8000')
+
 export const useAuthStore = defineStore('auth', () => {
   const user = ref<User | null>(null)
   const loading = ref(false)
@@ -35,6 +40,12 @@ export const useAuthStore = defineStore('auth', () => {
     }
   }
 
+  async function ensureCsrfCookie() {
+    await api.get('/sanctum/csrf-cookie', {
+      baseURL: API_ORIGIN,
+    })
+  }
+
   async function initAuth() {
     try {
       const response = await api.get('/me')
@@ -50,10 +61,7 @@ export const useAuthStore = defineStore('auth', () => {
     loading.value = true
     error.value = null
     try {
-      // CSRF cookie initialization for Sanctum
-      await api.get('/sanctum/csrf-cookie', {
-        baseURL: 'http://localhost:8000',
-      })
+      await ensureCsrfCookie()
       const loginRes = await api.post('/login', credentials)
       if (loginRes.data?.user) {
         user.value = extractUser(loginRes.data)
@@ -81,9 +89,7 @@ export const useAuthStore = defineStore('auth', () => {
     loading.value = true
     error.value = null
     try {
-      await api.get('/sanctum/csrf-cookie', {
-        baseURL: 'http://localhost:8000',
-      })
+      await ensureCsrfCookie()
       const regRes = await api.post('/register', data)
       if (regRes.data?.user) {
         user.value = extractUser(regRes.data)
@@ -98,7 +104,13 @@ export const useAuthStore = defineStore('auth', () => {
         await router.push('/pemohon/dashboard')
       }
     } catch (err: any) {
-      error.value = err.response?.data?.message ?? 'Registrasi gagal. Silakan coba lagi.'
+      const fieldErrors = err.response?.data?.errors
+      const firstFieldError = fieldErrors
+        ? (Object.values(fieldErrors).flat()[0] as string | undefined)
+        : undefined
+      error.value = firstFieldError
+        ?? err.response?.data?.message
+        ?? 'Registrasi gagal. Silakan coba lagi.'
       throw err
     } finally {
       loading.value = false

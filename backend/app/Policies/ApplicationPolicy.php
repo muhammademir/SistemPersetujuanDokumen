@@ -41,7 +41,14 @@ class ApplicationPolicy
      */
     public function update(User $user, Application $application): bool
     {
-        return $this->isOwner($user, $application);
+        if (! $this->isOwner($user, $application)) {
+            return false;
+        }
+
+        return in_array($application->status, [
+            ApplicationStatus::Draft,
+            ApplicationStatus::RevisionRequired,
+        ], true);
     }
 
     /**
@@ -49,12 +56,17 @@ class ApplicationPolicy
      */
     public function delete(User $user, Application $application): bool
     {
-        return $this->isOwner($user, $application);
+        return $this->isOwner($user, $application)
+            && $application->status === ApplicationStatus::Draft;
     }
 
     public function submit(User $user, Application $application): bool
     {
-        return $this->isOwner($user, $application);
+        return $this->isOwner($user, $application)
+            && in_array($application->status, [
+                ApplicationStatus::Draft,
+                ApplicationStatus::RevisionRequired,
+            ], true);
     }
 
     private function isOwner(User $user, Application $application): bool
