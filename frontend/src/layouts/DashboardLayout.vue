@@ -95,18 +95,79 @@
         </div>
 
         <div class="flex items-center gap-2">
-          <!-- Notification Bell -->
-          <Button
-            variant="ghost"
-            size="icon"
-            class="relative w-9 h-9 text-gray-400 hover:text-gray-700 hover:bg-gray-100 rounded-lg"
-          >
-            <Bell class="w-[18px] h-[18px]" />
-            <span
-              v-if="notificationCount > 0"
-              class="absolute top-1 right-1 w-2 h-2 rounded-full bg-red-500"
-            ></span>
-          </Button>
+          <!-- Notification Bell Dropdown -->
+          <DropdownMenu @update:open="handleNotificationMenuOpen">
+            <DropdownMenuTrigger as-child>
+              <Button
+                variant="ghost"
+                size="icon"
+                class="relative w-9 h-9 text-gray-500 hover:text-gray-800 hover:bg-gray-100 rounded-lg"
+                title="Notifikasi"
+              >
+                <Bell class="w-[18px] h-[18px]" />
+                <span
+                  v-if="notificationStore.unreadCount > 0"
+                  class="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center leading-none"
+                >
+                  {{ notificationStore.unreadCount > 99 ? '99+' : notificationStore.unreadCount }}
+                </span>
+              </Button>
+            </DropdownMenuTrigger>
+
+            <DropdownMenuContent align="end" class="w-80 p-0 overflow-hidden">
+              <div class="flex items-center justify-between px-3.5 py-2.5 border-b border-gray-100 bg-gray-50/70">
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-bold text-gray-900">Notifikasi</span>
+                  <span
+                    v-if="notificationStore.unreadCount > 0"
+                    class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-[#ff6565]"
+                  >
+                    {{ notificationStore.unreadCount }} baru
+                  </span>
+                </div>
+                <button
+                  v-if="notificationStore.unreadCount > 0"
+                  type="button"
+                  class="text-[11px] font-semibold text-[#ff6565] hover:underline flex items-center gap-1 cursor-pointer"
+                  @click.stop="notificationStore.markAllAsRead()"
+                >
+                  <CheckCheck class="w-3.5 h-3.5" />
+                  <span>Tandai dibaca</span>
+                </button>
+              </div>
+
+              <div class="max-h-80 overflow-y-auto divide-y divide-gray-100">
+                <template v-if="notificationStore.items.length">
+                  <DropdownMenuItem
+                    v-for="item in notificationStore.items"
+                    :key="item.id"
+                    class="flex items-start gap-2.5 px-3.5 py-2.5 cursor-pointer rounded-none focus:bg-gray-50"
+                    :class="item.read_at ? 'opacity-75' : 'bg-rose-50/30'"
+                    @click="handleNotificationClick(item)"
+                  >
+                    <span
+                      class="mt-1.5 w-2 h-2 rounded-full shrink-0"
+                      :class="item.read_at ? 'bg-gray-300' : 'bg-[#ff6565]'"
+                    ></span>
+                    <div class="flex flex-col min-w-0 flex-1 gap-0.5">
+                      <span class="text-xs font-semibold text-gray-900 leading-snug">
+                        {{ item.data.title }}
+                      </span>
+                      <span class="text-[11px] text-gray-600 line-clamp-2 leading-relaxed">
+                        {{ item.data.message }}
+                      </span>
+                      <span class="text-[10px] text-gray-400">
+                        {{ item.data.actor_name }} · {{ formatRelativeTime(item.created_at) }}
+                      </span>
+                    </div>
+                  </DropdownMenuItem>
+                </template>
+                <div v-else class="py-8 px-4 text-center text-xs text-gray-400">
+                  Belum ada notifikasi saat ini.
+                </div>
+              </div>
+            </DropdownMenuContent>
+          </DropdownMenu>
 
           <!-- User Profile Dropdown -->
           <DropdownMenu>
@@ -138,6 +199,14 @@
               </DropdownMenuLabel>
               <DropdownMenuSeparator />
               <DropdownMenuItem
+                class="text-xs font-medium text-gray-700 cursor-pointer focus:bg-gray-50"
+                @click="router.push('/profile')"
+              >
+                <UserCog class="w-4 h-4 mr-2 text-gray-500" />
+                <span>Pengaturan Akun</span>
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem
                 class="text-xs font-medium text-red-600 cursor-pointer focus:text-red-600 focus:bg-red-50"
                 @click="handleLogout"
               >
@@ -162,8 +231,8 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, watch } from 'vue'
-import { useRoute } from 'vue-router'
+import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -184,15 +253,24 @@ import {
   History,
   PlusCircle,
   Bell,
+  Users,
+  UserCog,
+  CheckCheck,
 } from 'lucide-vue-next'
 import { useAuthStore } from '@/stores/auth'
 import { useDocumentStore } from '@/stores/document'
+import { useNotificationStore } from '@/stores/notification'
+import { formatRelativeTime } from '@/utils/formatters'
+import type { AppNotification } from '@/types'
 
 const authStore = useAuthStore()
 const docStore = useDocumentStore()
+const notificationStore = useNotificationStore()
 const route = useRoute()
+const router = useRouter()
 
 const sidebarOpen = ref(false)
+let pollTimer: ReturnType<typeof setInterval> | null = null
 
 const currentPageTitle = computed(() => {
   const map: Record<string, string> = {
@@ -201,6 +279,9 @@ const currentPageTitle = computed(() => {
     DashboardPenilai: 'Dashboard',
     ReviewQueue: 'Antrean Penilaian',
     ReviewHistory: 'Riwayat Penilaian',
+    DashboardAdmin: 'Dashboard Admin',
+    AdminUsers: 'Manajemen Pengguna',
+    AccountProfile: 'Pengaturan Akun',
   }
   return map[route.name?.toString() ?? ''] ?? 'DocuFlow'
 })
@@ -212,18 +293,20 @@ const currentPageDescription = computed(() => {
     DashboardPenilai: 'Tinjau dan verifikasi permohonan dari semua pemohon',
     ReviewQueue: 'Daftar permohonan yang menunggu penilaian',
     ReviewHistory: 'Riwayat penilaian yang telah diselesaikan',
+    DashboardAdmin: 'Ringkasan pengguna dan tata kelola akses sistem',
+    AdminUsers: 'Kelola akun pemohon, penilai, dan administrator',
+    AccountProfile: 'Perbarui informasi profil dan kata sandi akun Anda',
   }
   return map[route.name?.toString() ?? ''] ?? ''
 })
 
-const notificationCount = computed(() => {
-  if (authStore.isPenilai) {
-    return docStore.pendingApplications.length
-  }
-  return 0
-})
-
 const navItems = computed(() => {
+  if (authStore.isAdmin) {
+    return [
+      { path: '/admin/dashboard', label: 'Dashboard', icon: LayoutDashboard, badge: null },
+      { path: '/admin/users', label: 'Manajemen Pengguna', icon: Users, badge: null },
+    ]
+  }
   if (authStore.isPenilai) {
     return [
       { path: '/penilai/dashboard', label: 'Dashboard', icon: LayoutDashboard, badge: null },
@@ -242,13 +325,41 @@ const navItems = computed(() => {
   ]
 })
 
+function handleNotificationMenuOpen(isOpen: boolean) {
+  if (isOpen) {
+    notificationStore.fetchNotifications()
+  }
+}
+
+async function handleNotificationClick(item: AppNotification) {
+  if (!item.read_at) {
+    await notificationStore.markAsRead(item.id)
+  }
+  if (item.data.action_url && item.data.action_url.startsWith('/')) {
+    await router.push(item.data.action_url)
+  }
+}
+
 function handleLogout() {
   authStore.logout()
 }
 
 onMounted(() => {
-  docStore.fetchDashboard()
-  docStore.fetchApplications()
+  if (authStore.isPemohon || authStore.isPenilai) {
+    docStore.fetchDashboard()
+    docStore.fetchApplications()
+  }
+  notificationStore.fetchNotifications()
+  pollTimer = setInterval(() => {
+    notificationStore.fetchNotifications()
+  }, 60000)
+})
+
+onUnmounted(() => {
+  if (pollTimer) {
+    clearInterval(pollTimer)
+    pollTimer = null
+  }
 })
 
 watch(

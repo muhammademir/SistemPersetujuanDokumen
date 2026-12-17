@@ -7,6 +7,7 @@ use App\Exceptions\TransitionNotAllowedException;
 use App\Models\Application;
 use App\Models\ApplicationStatusLog;
 use App\Models\User;
+use App\Notifications\ApplicationStatusNotification;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -77,10 +78,13 @@ class ApplicationService
      */
     public function submit(Application $application, User $actor): Application
     {
-        $application = DB::transaction(function () use ($application, $actor) {
+        $previousStatus = null;
+
+        $application = DB::transaction(function () use ($application, $actor, &$previousStatus) {
             $application = Application::lockForUpdate()->findOrFail($application->id);
 
             $from = $application->status;
+            $previousStatus = $from;
             $to   = ApplicationStatus::Submitted;
 
             if (! $from->canTransitionTo($to)) {
@@ -106,6 +110,8 @@ class ApplicationService
 
             return $application;
         });
+
+        ApplicationStatusNotification::notifyReviewersOnSubmit($application, $actor, $previousStatus);
 
         $this->flushDashboardCache();
 

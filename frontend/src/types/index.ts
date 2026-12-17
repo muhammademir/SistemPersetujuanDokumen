@@ -1,12 +1,43 @@
+export type UserRole = 'pemohon' | 'penilai' | 'admin'
+
 export interface User {
   id: number
   name: string
   email: string
-  role: 'pemohon' | 'penilai'
+  role: UserRole | null
   roles?: string[]
   is_active?: boolean
   created_at?: string
   updated_at?: string
+}
+
+export interface AdminUserSummary {
+  total: number
+  active: number
+  inactive: number
+  by_role: {
+    pemohon: number
+    penilai: number
+    admin: number
+  }
+}
+
+export interface NotificationData {
+  application_id: number
+  application_code: string
+  application_title: string
+  status: ApplicationStatus | string
+  title: string
+  message: string
+  actor_name: string
+  action_url: string
+}
+
+export interface AppNotification {
+  id: string
+  data: NotificationData
+  read_at: string | null
+  created_at: string
 }
 
 export type ApplicationStatus = 'draft' | 'submitted' | 'under_review' | 'revision_required' | 'approved' | 'rejected'

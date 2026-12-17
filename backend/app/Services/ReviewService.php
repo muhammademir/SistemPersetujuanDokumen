@@ -6,6 +6,7 @@ use App\Enums\ApplicationStatus;
 use App\Models\Application;
 use App\Models\ApplicationStatusLog;
 use App\Models\User;
+use App\Notifications\ApplicationStatusNotification;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
@@ -13,11 +14,12 @@ class ReviewService
 {
     public function decide(Application $application, User $reviewer, string $decision, string $note): Application
     {
-        return DB::transaction(function () use ($application, $reviewer, $decision, $note) {
+        $to = ApplicationStatus::from($decision);
+
+        $updated = DB::transaction(function () use ($application, $reviewer, $decision, $note, $to) {
             $application = Application::lockForUpdate()->findOrFail($application->id);
 
             $from = $application->status;
-            $to   = ApplicationStatus::from($decision);
             if ($from === ApplicationStatus::Submitted && $from !== $to) {
                 $intermediate = ApplicationStatus::UnderReview;
                 if ($from->canTransitionTo($intermediate)) {
@@ -73,7 +75,11 @@ class ReviewService
                 Cache::forget("dashboard:summary:{$reviewer->id}");
             }
 
-            return $application->fresh(['reviews', 'statusLogs']);
+            return $application->fresh(['applicant', 'reviews', 'statusLogs']);
         });
+
+        ApplicationStatusNotification::notifyApplicantOnDecision($updated, $reviewer, $to);
+
+        return $updated;
     }
 }

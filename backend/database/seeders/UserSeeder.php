@@ -2,10 +2,10 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\Hash;
 use App\Models\User;
+use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 
 class UserSeeder extends Seeder
 {
@@ -25,16 +25,20 @@ class UserSeeder extends Seeder
         $password = Hash::make('password');
         $faker = fake('id_ID');
 
-        // Local/staging demo accounts only (not shown in UI).
-        User::create([
-            'name' => 'Demo Pemohon', 'email' => 'pemohon@demo.test',
-            'password' => $password, 'email_verified_at' => $now,
-        ])->assignRole('pemohon');
-
-        User::create([
-            'name' => 'Demo Penilai', 'email' => 'penilai@demo.test',
-            'password' => $password, 'email_verified_at' => $now,
-        ])->assignRole('penilai');
+        foreach ([
+            ['Demo Pemohon', 'pemohon@demo.test', 'pemohon'],
+            ['Demo Penilai', 'penilai@demo.test', 'penilai'],
+            ['Demo Admin', 'admin@demo.test', 'admin'],
+        ] as [$name, $email, $role]) {
+            $demoUser = User::firstOrNew(['email' => $email]);
+            $demoUser->forceFill([
+                'name'              => $name,
+                'password'          => $password,
+                'email_verified_at' => $now,
+                'is_active'         => true,
+            ])->save();
+            $demoUser->syncRoles([$role]);
+        }
 
         foreach ([['pemohon', 1000], ['penilai', 1000]] as [$role, $total]) {
             $rows = [];
@@ -51,7 +55,7 @@ class UserSeeder extends Seeder
             }
 
             foreach (array_chunk($rows, 500) as $chunk) {
-                DB::table('users')->insert($chunk);
+                DB::table('users')->insertOrIgnore($chunk);
             }
 
             $roleId = DB::table('roles')->where('name', $role)->value('id');
@@ -62,7 +66,7 @@ class UserSeeder extends Seeder
             ])->all();
 
             foreach (array_chunk($pivot, 1000) as $chunk) {
-                DB::table('model_has_roles')->insert($chunk);
+                DB::table('model_has_roles')->insertOrIgnore($chunk);
             }
         }
     }

@@ -1,6 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import type { RouteRecordRaw } from 'vue-router'
-import { useAuthStore } from '@/stores/auth'
+import { dashboardPathForRole, useAuthStore } from '@/stores/auth'
 
 const routes: RouteRecordRaw[] = [
   {
@@ -69,6 +69,39 @@ const routes: RouteRecordRaw[] = [
       },
     ],
   },
+  {
+    path: '/admin',
+    component: () => import('@/layouts/DashboardLayout.vue'),
+    meta: { requiresAuth: true, role: 'admin' },
+    children: [
+      {
+        path: '',
+        redirect: '/admin/dashboard',
+      },
+      {
+        path: 'dashboard',
+        name: 'DashboardAdmin',
+        component: () => import('@/views/admin/Dashboard.vue'),
+      },
+      {
+        path: 'users',
+        name: 'AdminUsers',
+        component: () => import('@/views/admin/Users.vue'),
+      },
+    ],
+  },
+  {
+    path: '/profile',
+    component: () => import('@/layouts/DashboardLayout.vue'),
+    meta: { requiresAuth: true },
+    children: [
+      {
+        path: '',
+        name: 'AccountProfile',
+        component: () => import('@/views/Profile.vue'),
+      },
+    ],
+  },
   { path: '/:pathMatch(.*)*', redirect: '/login' },
 ]
 
@@ -92,8 +125,7 @@ router.beforeEach(async (to, _from, next) => {
   }
 
   if (to.matched.some(r => r.meta.guest) && isAuthenticated) {
-    if (authStore.isPenilai) return next('/penilai/dashboard')
-    return next('/pemohon/dashboard')
+    return next(dashboardPathForRole(authStore.userRole))
   }
 
   // Role authorization guard
@@ -101,8 +133,7 @@ router.beforeEach(async (to, _from, next) => {
   if (requiredRole && isAuthenticated) {
     const userRole = authStore.userRole
     if (requiredRole !== userRole) {
-      if (userRole === 'penilai') return next('/penilai/dashboard')
-      return next('/pemohon/dashboard')
+      return next(dashboardPathForRole(userRole))
     }
   }
 
