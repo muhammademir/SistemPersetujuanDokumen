@@ -46,7 +46,7 @@
               <TableRow v-if="loading">
                 <TableCell colspan="5" class="h-32 text-center">
                   <div class="flex flex-col items-center justify-center text-gray-400 text-xs gap-2 py-4">
-                    <Loader2 class="w-6 h-6 animate-spin text-[#3b49f5]" />
+                    <Loader2 class="w-6 h-6 animate-spin text-[#ff6565]" />
                     <span>Memuat riwayat penilaian...</span>
                   </div>
                 </TableCell>

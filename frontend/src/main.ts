@@ -3,6 +3,7 @@ import { createPinia } from 'pinia'
 import VueApexCharts from 'vue3-apexcharts'
 import App from './App.vue'
 import router from './router'
+import 'vue-sonner/style.css'
 import './style.css'
 
 const app = createApp(App)

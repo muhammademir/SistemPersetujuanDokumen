@@ -119,7 +119,7 @@
                 </Badge>
                 <div class="flex flex-col min-w-0">
                   <span
-                    class="text-[13px] font-semibold text-gray-900 truncate cursor-pointer hover:text-[#3b49f5] transition-colors"
+                    class="text-[13px] font-semibold text-gray-900 truncate cursor-pointer hover:text-[#ff6565] transition-colors"
                     @click="openDetailModal(app)"
                   >
                     {{ app.title }}
@@ -135,7 +135,7 @@
               <div class="flex items-center gap-2 shrink-0">
                 <Button
                   size="sm"
-                  class="text-[12px] font-semibold gap-1.5 h-8 bg-[#3b49f5] hover:bg-[#2f3ce0] text-white"
+                  class="text-[12px] font-semibold gap-1.5 h-8 bg-[#ff6565] hover:bg-[#fa5252] text-white"
                   @click="openReviewModal(app)"
                 >
                   <CheckSquare class="w-3.5 h-3.5" />
@@ -213,7 +213,7 @@
             :class="[
               'text-[12px] whitespace-nowrap h-7 px-2.5 gap-1.5',
               activeStatusFilter === tab.value
-                ? 'bg-[#3b49f5] hover:bg-[#2f3ce0] text-white'
+                ? 'bg-[#ff6565] hover:bg-[#fa5252] text-white'
                 : 'text-gray-500 hover:text-gray-900 hover:bg-gray-100'
             ]"
             @click="activeStatusFilter = tab.value"
@@ -258,7 +258,7 @@
               <TableRow v-if="tableLoading">
                 <TableCell colspan="5" class="h-32 text-center">
                   <div class="flex flex-col items-center justify-center text-gray-400 text-xs gap-2 py-4">
-                    <Loader2 class="w-6 h-6 animate-spin text-[#3b49f5]" />
+                    <Loader2 class="w-6 h-6 animate-spin text-[#ff6565]" />
                     <span>Memuat data permohonan...</span>
                   </div>
                 </TableCell>
@@ -288,7 +288,7 @@
                         </Badge>
                       </div>
                       <span
-                        class="font-semibold text-gray-900 text-[13px] hover:text-[#3b49f5] cursor-pointer transition-colors"
+                        class="font-semibold text-gray-900 text-[13px] hover:text-[#ff6565] cursor-pointer transition-colors"
                         @click="openDetailModal(data)"
                       >
                         {{ data.title }}
@@ -331,7 +331,7 @@
                           ['submitted', 'under_review'].includes(getStatusValue(data.status))
                         "
                         size="sm"
-                        class="h-7 px-2.5 text-[12px] font-semibold gap-1 bg-[#3b49f5] hover:bg-[#2f3ce0] text-white"
+                        class="h-7 px-2.5 text-[12px] font-semibold gap-1 bg-[#ff6565] hover:bg-[#fa5252] text-white"
                         @click="openReviewModal(data)"
                       >
                         <CheckSquare class="w-3.5 h-3.5" />

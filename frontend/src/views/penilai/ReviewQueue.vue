@@ -39,7 +39,7 @@
 
     <!-- Loading State -->
     <div v-if="loading" class="flex flex-col items-center justify-center py-20 text-gray-400 gap-3">
-      <Loader2 class="w-8 h-8 animate-spin text-[#3b49f5]" />
+      <Loader2 class="w-8 h-8 animate-spin text-[#ff6565]" />
       <span class="text-xs">Memuat antrean penilaian dokumen...</span>
     </div>
 
@@ -48,7 +48,7 @@
       <Card
         v-for="app in queueItems"
         :key="app.id"
-        class="hover:shadow-md hover:border-[#3b49f5]/30 transition-all flex flex-col justify-between border-gray-200"
+        class="hover:shadow-md hover:border-[#ff6565]/30 transition-all flex flex-col justify-between border-gray-200"
       >
         <CardHeader class="p-4 pb-0 flex flex-row items-center justify-between gap-2 space-y-0">
           <StatusBadge :status="app.status" />
@@ -97,7 +97,7 @@
           </Button>
           <Button
             size="sm"
-            class="text-[12px] font-semibold gap-1 h-8 bg-[#3b49f5] hover:bg-[#2f3ce0] text-white"
+            class="text-[12px] font-semibold gap-1 h-8 bg-[#ff6565] hover:bg-[#fa5252] text-white"
             @click="openReviewModal(app)"
           >
             <CheckSquare class="w-3.5 h-3.5" />

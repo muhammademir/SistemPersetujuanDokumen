@@ -21,7 +21,7 @@
           id="reg-name"
           v-model="form.name"
           placeholder="Masukkan nama lengkap"
-          class="h-11 rounded-lg border-neutral-200 text-sm focus-visible:ring-1 focus-visible:ring-[#3b49f5] focus-visible:border-[#3b49f5]"
+          class="h-11 rounded-lg border-neutral-200 text-sm focus-visible:ring-1 focus-visible:ring-[#ff6565] focus-visible:border-[#ff6565]"
           required
           autocomplete="name"
         />
@@ -35,7 +35,7 @@
           v-model="form.email"
           type="email"
           placeholder="nama@email.com"
-          class="h-11 rounded-lg border-neutral-200 text-sm focus-visible:ring-1 focus-visible:ring-[#3b49f5] focus-visible:border-[#3b49f5]"
+          class="h-11 rounded-lg border-neutral-200 text-sm focus-visible:ring-1 focus-visible:ring-[#ff6565] focus-visible:border-[#ff6565]"
           required
           autocomplete="email"
         />
@@ -50,7 +50,7 @@
             v-model="form.password"
             :type="showPassword ? 'text' : 'password'"
             placeholder="Min. 8 karakter, huruf besar & angka"
-            class="h-11 pr-10 rounded-lg border-neutral-200 text-sm focus-visible:ring-1 focus-visible:ring-[#3b49f5] focus-visible:border-[#3b49f5]"
+            class="h-11 pr-10 rounded-lg border-neutral-200 text-sm focus-visible:ring-1 focus-visible:ring-[#ff6565] focus-visible:border-[#ff6565]"
             required
             autocomplete="new-password"
           />
@@ -74,7 +74,7 @@
             v-model="form.password_confirmation"
             :type="showConfirm ? 'text' : 'password'"
             placeholder="Ulangi kata sandi"
-            class="h-11 pr-10 rounded-lg border-neutral-200 text-sm focus-visible:ring-1 focus-visible:ring-[#3b49f5] focus-visible:border-[#3b49f5]"
+            class="h-11 pr-10 rounded-lg border-neutral-200 text-sm focus-visible:ring-1 focus-visible:ring-[#ff6565] focus-visible:border-[#ff6565]"
             required
             autocomplete="new-password"
           />
@@ -94,18 +94,17 @@
 
       <Button
         type="submit"
-        class="w-full h-11 rounded-lg bg-[#3b49f5] hover:bg-[#2f3ce0] text-white font-semibold text-sm shadow-xs mt-3 gap-2 transition-colors cursor-pointer"
+        class="w-full h-12 rounded-xl bg-[#ff6565] hover:bg-[#fa5252] text-white font-bold text-base shadow-sm mt-4 gap-2 transition-all cursor-pointer"
         :disabled="passwordMismatch || authStore.loading"
       >
-        <Loader2 v-if="authStore.loading" class="w-4 h-4 animate-spin" />
+        <Loader2 v-if="authStore.loading" class="w-5 h-5 animate-spin" />
         <span v-else>Daftar Sekarang</span>
       </Button>
 
-      <div class="text-center text-xs text-neutral-500 pt-3">
+      <div class="text-center text-xs sm:text-sm text-slate-700 font-semibold pt-4">
         Sudah memiliki akun?
-        <router-link to="/login" class="font-semibold text-[#3b49f5] hover:underline inline-flex items-center gap-0.5 ml-1">
-          <span>Masuk ke sistem</span>
-          <span class="text-xs">→</span>
+        <router-link to="/login" class="font-bold underline text-slate-900 hover:text-black ml-1 transition-colors">
+          Masuk ke sistem
         </router-link>
       </div>
     </form>

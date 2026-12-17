@@ -102,7 +102,7 @@
 
             <div
               class="border-2 border-dashed rounded-lg text-center cursor-pointer transition-all p-6"
-              :class="isDragging ? 'border-[#3b49f5] bg-[#eef0ff]' : 'border-gray-300 hover:border-[#3b49f5]/50 bg-gray-50/50'"
+              :class="isDragging ? 'border-[#ff6565] bg-rose-50' : 'border-gray-300 hover:border-[#ff6565]/50 bg-gray-50/50'"
               @drop.prevent="handleDrop"
               @dragover.prevent="isDragging = true"
               @dragleave="isDragging = false"
@@ -117,7 +117,7 @@
                 @change="handleFileSelect"
               />
               <div class="flex flex-col items-center gap-2">
-                <UploadCloud class="w-8 h-8 text-[#3b49f5]" />
+                <UploadCloud class="w-8 h-8 text-[#ff6565]" />
                 <span class="text-[12px] font-bold text-gray-700">Klik atau seret file dokumen ke area ini</span>
                 <span class="text-[11px] text-gray-400">Mendukung format PDF, DOC, DOCX, XLS, XLSX (Maks. 20MB per file)</span>
               </div>
@@ -134,7 +134,7 @@
                 class="flex items-center justify-between p-3 bg-gray-50 border border-gray-200 rounded-lg text-xs"
               >
                 <div class="flex items-center gap-2.5 min-w-0">
-                  <FileCheck class="w-4 h-4 text-[#3b49f5] shrink-0" />
+                  <FileCheck class="w-4 h-4 text-[#ff6565] shrink-0" />
                   <span class="font-medium text-gray-700 truncate">{{ file.name }}</span>
                   <Badge variant="secondary" class="text-[10px]">
                     {{ formatFileSize(file.size) }}
@@ -182,7 +182,7 @@
               <Button
                 type="submit"
                 size="sm"
-                class="gap-1.5 bg-[#3b49f5] hover:bg-[#2f3ce0] text-white"
+                class="gap-1.5 bg-[#ff6565] hover:bg-[#fa5252] text-white"
                 :disabled="docStore.loading || !isFormValid"
               >
                 <Loader2 v-if="docStore.loading" class="w-3.5 h-3.5 animate-spin" />

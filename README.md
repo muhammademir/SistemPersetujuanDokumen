@@ -160,14 +160,16 @@ npm run build
 
 ---
 
-## 🔑 Akun Percobaan (Demo Accounts)
+## 🔑 Akun Lokal (Seeder saja)
 
-Tersedia tombol **Akun Demo Cepat** pada halaman login:
+Akun demo **tidak ditampilkan di UI**. Hanya dibuat saat `db:seed` di environment non-production:
 
-| Peran (Role) | Email | Password |
+| Peran | Email | Password |
 |---|---|---|
-| **Pemohon Dokumen** | `pemohon@demo.test` | `password` |
-| **Penilai Dokumen** | `penilai@demo.test` | `password` |
+| Pemohon | `pemohon@demo.test` | `password` |
+| Penilai | `penilai@demo.test` | `password` |
+
+Jangan jalankan seeder demo di production. Provision akun penilai hanya lewat admin/seeder terkunci.
 
 ---
 

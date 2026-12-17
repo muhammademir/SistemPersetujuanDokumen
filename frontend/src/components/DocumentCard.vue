@@ -1,6 +1,6 @@
 <template>
   <Card
-    class="cursor-pointer transition-all hover:shadow-md hover:border-[#3b49f5]/30 flex flex-col justify-between h-full group border-gray-200"
+    class="cursor-pointer transition-all hover:shadow-md hover:border-[#ff6565]/30 flex flex-col justify-between h-full group border-gray-200"
     @click="$emit('click', application)"
   >
     <CardHeader class="p-4 pb-0 flex flex-row items-center justify-between gap-2 space-y-0">
@@ -28,7 +28,7 @@
       </div>
 
       <h3
-        class="text-[14px] font-bold text-gray-900 group-hover:text-[#3b49f5] transition-colors line-clamp-1"
+        class="text-[14px] font-bold text-gray-900 group-hover:text-[#ff6565] transition-colors line-clamp-1"
       >
         {{ application.title }}
       </h3>
@@ -50,7 +50,7 @@
       <Button
         variant="ghost"
         size="sm"
-        class="h-7 px-2 text-[12px] font-semibold gap-1 text-[#3b49f5] hover:text-[#2f3ce0] hover:bg-[#eef0ff]"
+        class="h-7 px-2 text-[12px] font-semibold gap-1 text-[#ff6565] hover:text-[#fa5252] hover:bg-rose-50"
         @click.stop="$emit('action', application)"
       >
         <span>{{ computedActionLabel }}</span>

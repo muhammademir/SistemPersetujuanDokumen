@@ -1,5 +1,5 @@
 <template>
-  <div class="flex min-h-screen bg-[#f8f9fb]">
+  <div class="flex min-h-screen bg-[#f8f9fb] font-['Plus_Jakarta_Sans',sans-serif]">
     <!-- Sidebar -->
     <aside
       class="fixed top-0 left-0 bottom-0 z-40 w-[240px] bg-white flex flex-col transition-transform duration-300 border-r border-gray-200"
@@ -7,10 +7,10 @@
     >
       <!-- Brand Header -->
       <div class="flex items-center gap-2.5 px-5 h-[60px] border-b border-gray-100">
-        <div class="w-8 h-8 rounded-lg bg-[#3b49f5] text-white flex items-center justify-center shrink-0">
+        <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-[#ff6565] to-[#f43f5e] text-white flex items-center justify-center shrink-0">
           <FileCheck class="w-4 h-4" />
         </div>
-        <span class="text-[13px] font-bold text-gray-900 tracking-tight leading-tight">Sistem Persetujuan Dokumen</span>
+        <span class="text-[14px] font-extrabold text-gray-900 tracking-tight leading-tight">DocuFlow</span>
         <Button
           variant="ghost"
           size="icon"
@@ -28,12 +28,12 @@
           :key="item.path"
           :to="item.path"
           class="group flex items-center gap-3 px-3 py-2.5 rounded-lg text-[13px] font-medium text-gray-600 no-underline transition-all duration-150 hover:bg-gray-50 hover:text-gray-900"
-          active-class="!bg-[#eef0ff] !text-[#3b49f5] !font-semibold"
+          active-class="!bg-rose-50 !text-[#ff6565] !font-semibold"
           @click="sidebarOpen = false"
         >
           <component
             :is="item.icon"
-            class="w-[18px] h-[18px] shrink-0 text-gray-400 group-hover:text-gray-600 group-[.router-link-active]:text-[#3b49f5]"
+            class="w-[18px] h-[18px] shrink-0 text-gray-400 group-hover:text-gray-600 group-[.router-link-active]:text-[#ff6565]"
           />
           <span class="flex-1">{{ item.label }}</span>
           <span
@@ -48,7 +48,7 @@
       <!-- Sidebar Footer -->
       <div class="px-4 py-3 border-t border-gray-100">
         <div class="flex items-center gap-2.5">
-          <div class="w-8 h-8 rounded-full bg-[#3b49f5] text-white flex items-center justify-center text-[11px] font-bold shrink-0">
+          <div class="w-8 h-8 rounded-full bg-gradient-to-tr from-[#ff6565] to-[#f43f5e] text-white flex items-center justify-center text-[11px] font-bold shrink-0">
             {{ authStore.userInitials }}
           </div>
           <div class="flex flex-col min-w-0 flex-1">
@@ -116,7 +116,7 @@
                 size="sm"
                 class="flex items-center gap-2 px-2 py-1.5 h-auto rounded-lg hover:bg-gray-50"
               >
-                <div class="w-8 h-8 rounded-full bg-[#3b49f5] text-white flex items-center justify-center text-[11px] font-bold">
+                <div class="w-8 h-8 rounded-full bg-gradient-to-tr from-[#ff6565] to-[#f43f5e] text-white flex items-center justify-center text-[11px] font-bold">
                   {{ authStore.userInitials }}
                 </div>
                 <div class="hidden sm:flex flex-col items-start">
@@ -202,7 +202,7 @@ const currentPageTitle = computed(() => {
     ReviewQueue: 'Antrean Penilaian',
     ReviewHistory: 'Riwayat Penilaian',
   }
-  return map[route.name?.toString() ?? ''] ?? 'Sistem Persetujuan Dokumen'
+  return map[route.name?.toString() ?? ''] ?? 'DocuFlow'
 })
 
 const currentPageDescription = computed(() => {

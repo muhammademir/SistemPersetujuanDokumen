@@ -1,111 +1,139 @@
 <template>
-  <div class="w-full">
-    <!-- Header Title -->
-    <div>
-      <h1 class="text-3xl font-extrabold text-neutral-900 tracking-tight">Login</h1>
-      <p class="text-sm text-neutral-500 mt-1.5">Hi, Welcome back 👋</p>
+  <div class="w-full max-w-[420px] mx-auto font-['Plus_Jakarta_Sans',sans-serif]">
+    <!-- Brand / Project Name Header -->
+    <div class="text-center mb-7">
+      <h1 class="text-3xl sm:text-[38px] font-extrabold text-[#0c192c] tracking-tight">
+        DocuFlow
+      </h1>
+      <p class="text-xs sm:text-sm text-slate-500 font-medium mt-1.5">
+        Sistem Persetujuan & Verifikasi Dokumen
+      </p>
     </div>
 
-    <!-- Error Message Alert -->
-    <Alert v-if="authStore.error" variant="destructive" class="mt-5 py-2.5">
-      <AlertDescription class="text-xs">
+    <!-- Error Alert if any -->
+    <Alert v-if="authStore.error" variant="destructive" class="mb-5 py-2.5 rounded-xl">
+      <AlertDescription class="text-xs font-medium">
         {{ authStore.error }}
       </AlertDescription>
     </Alert>
 
     <!-- Form -->
-    <form @submit.prevent="handleLogin" class="mt-6 space-y-4">
+    <form @submit.prevent="handleLogin" class="space-y-4">
       <!-- Email Field -->
-      <div class="space-y-1.5">
-        <label class="text-xs font-semibold text-neutral-700" for="email">Email</label>
-        <Input
-          id="email"
-          v-model="form.email"
-          type="email"
-          placeholder="E.g. johndoe@email.com"
-          class="h-11 rounded-lg border-neutral-200 text-sm focus-visible:ring-1 focus-visible:ring-[#3b49f5] focus-visible:border-[#3b49f5]"
-          required
-          autocomplete="email"
-        />
+      <div>
+        <label for="email" class="block text-sm sm:text-base font-bold text-slate-900 mb-2">
+          Email
+        </label>
+        <div
+          class="flex items-center h-12 sm:h-13 px-4 rounded-xl border-2 transition-all duration-200 bg-white"
+          :class="isEmailFocused ? 'border-[#e5a43b] ring-3 ring-[#e5a43b]/20 shadow-xs' : 'border-[#e5a43b] shadow-2xs'"
+        >
+          <!-- Mail Icon -->
+          <Mail class="w-5 h-5 text-slate-800 shrink-0 stroke-[1.8]" />
+          <!-- Vertical Divider -->
+          <div class="h-6 w-[1.5px] bg-slate-300 mx-3 shrink-0"></div>
+          <!-- Input -->
+          <input
+            id="email"
+            v-model="form.email"
+            type="email"
+            placeholder="daniel21fisher@gmail.com"
+            required
+            autocomplete="email"
+            @focus="isEmailFocused = true"
+            @blur="isEmailFocused = false"
+            class="w-full bg-transparent text-slate-900 font-medium placeholder:text-slate-400 placeholder:font-normal text-sm sm:text-base focus:outline-none"
+          />
+        </div>
       </div>
 
       <!-- Password Field -->
-      <div class="space-y-1.5">
-        <label class="text-xs font-semibold text-neutral-700" for="password">Password</label>
-        <div class="relative">
-          <Input
+      <div>
+        <label for="password" class="block text-sm sm:text-base font-bold text-slate-900 mb-2">
+          Password
+        </label>
+        <div
+          class="flex items-center h-12 sm:h-13 px-4 rounded-xl border-2 transition-all duration-200 bg-white"
+          :class="isPasswordFocused ? 'border-slate-500 ring-3 ring-slate-200 shadow-xs' : 'border-slate-300 hover:border-slate-400 shadow-2xs'"
+        >
+          <!-- Password Visibility Toggle Button -->
+          <button
+            type="button"
+            @click="showPassword = !showPassword"
+            class="text-slate-700 hover:text-slate-950 transition-colors focus:outline-none shrink-0"
+            tabindex="-1"
+            :title="showPassword ? 'Sembunyikan password' : 'Lihat password'"
+          >
+            <EyeOff v-if="showPassword" class="w-5 h-5 stroke-[1.8]" />
+            <Eye v-else class="w-5 h-5 stroke-[1.8]" />
+          </button>
+          <!-- Vertical Divider -->
+          <div class="h-6 w-[1.5px] bg-slate-300 mx-3 shrink-0"></div>
+          <!-- Input -->
+          <input
             id="password"
             v-model="form.password"
             :type="showPassword ? 'text' : 'password'"
-            placeholder="Enter your password"
-            class="h-11 pr-10 rounded-lg border-neutral-200 text-sm focus-visible:ring-1 focus-visible:ring-[#3b49f5] focus-visible:border-[#3b49f5]"
+            placeholder="********"
             required
             autocomplete="current-password"
+            @focus="isPasswordFocused = true"
+            @blur="isPasswordFocused = false"
+            class="w-full bg-transparent text-slate-900 font-medium placeholder:text-slate-400 placeholder:font-normal text-sm sm:text-base focus:outline-none tracking-wider"
           />
-          <button
-            type="button"
-            class="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-neutral-700 focus:outline-none"
-            @click="showPassword = !showPassword"
-          >
-            <EyeOff v-if="showPassword" class="w-4 h-4" />
-            <Eye v-else class="w-4 h-4" />
-          </button>
         </div>
       </div>
 
-      <!-- Remember Me & Forgot Password -->
-      <div class="flex items-center justify-between pt-1">
-        <div class="flex items-center gap-2">
-          <Checkbox id="remember" v-model="rememberMe" />
-          <label for="remember" class="text-xs font-medium text-neutral-600 cursor-pointer select-none">
-            Remember Me
-          </label>
-        </div>
+      <!-- Forgot Password Link -->
+      <div class="flex justify-end pt-0.5">
         <a
           href="#"
           @click.prevent="handleForgotPassword"
-          class="text-xs font-semibold text-[#3b49f5] hover:underline"
+          class="text-xs sm:text-sm font-semibold text-[#d48818] hover:text-[#b46d0a] hover:underline transition-colors"
         >
           Forgot Password?
         </a>
       </div>
 
-      <!-- Submit Button -->
-      <Button
+      <!-- Submit / Log In Button -->
+      <button
         type="submit"
-        class="w-full h-11 rounded-lg bg-[#3b49f5] hover:bg-[#2f3ce0] text-white font-semibold text-sm shadow-xs mt-3 gap-2 transition-colors cursor-pointer"
         :disabled="authStore.loading"
+        class="w-full h-12 sm:h-13 mt-4 rounded-xl bg-[#ff6565] hover:bg-[#fa5252] active:scale-[0.99] text-white font-bold text-base shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed"
       >
-        <Loader2 v-if="authStore.loading" class="w-4 h-4 animate-spin" />
-        <span v-else>Login</span>
-      </Button>
+        <Loader2 v-if="authStore.loading" class="w-5 h-5 animate-spin" />
+        <span v-else>Log In</span>
+      </button>
 
-      <!-- Footer Link -->
-      <div class="text-center text-xs text-neutral-500 pt-3">
-        Not registered yet?
-        <router-link to="/register" class="font-semibold text-[#3b49f5] hover:underline inline-flex items-center gap-0.5 ml-1">
-          <span>Create an account</span>
-          <span class="text-xs">↗</span>
+
+      <!-- Sign Up Footer Link -->
+      <div class="text-center text-xs sm:text-sm text-slate-700 font-semibold pt-6">
+        Don't have an account?
+        <router-link
+          to="/register"
+          class="font-bold underline text-slate-900 hover:text-black ml-1 transition-colors"
+        >
+          Sign Up here
         </router-link>
       </div>
     </form>
+
   </div>
 </template>
 
 <script setup lang="ts">
 import { ref, reactive } from 'vue'
-import { Input } from '@/components/ui/input'
-import { Button } from '@/components/ui/button'
-import { Checkbox } from '@/components/ui/checkbox'
+import { toast } from 'vue-sonner'
 import { Alert, AlertDescription } from '@/components/ui/alert'
-import { Eye, EyeOff, Loader2 } from 'lucide-vue-next'
+import { Mail, Eye, EyeOff, Loader2 } from 'lucide-vue-next'
 import { useAuthStore } from '@/stores/auth'
 import type { LoginCredentials } from '@/types'
 
 const authStore = useAuthStore()
 
 const showPassword = ref(false)
-const rememberMe = ref(false)
+const isEmailFocused = ref(false)
+const isPasswordFocused = ref(false)
 
 const form = reactive<LoginCredentials>({
   email: '',
@@ -113,7 +141,9 @@ const form = reactive<LoginCredentials>({
 })
 
 function handleForgotPassword() {
-  alert('Silakan hubungi administrator sistem untuk reset kata sandi akun Anda.')
+  toast.info('Reset Kata Sandi', {
+    description: 'Silakan hubungi administrator sistem untuk bantuan reset kata sandi akun Anda.',
+  })
 }
 
 async function handleLogin() {

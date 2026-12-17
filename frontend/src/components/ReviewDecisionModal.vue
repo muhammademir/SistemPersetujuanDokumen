@@ -53,7 +53,7 @@
           <Textarea
             v-model="note"
             rows="4"
-            class="w-full text-xs resize-none border-gray-200 focus:border-[#3b49f5]"
+            class="w-full text-xs resize-none border-gray-200 focus:border-[#ff6565]"
             placeholder="Berikan alasan atau instruksi revisi yang jelas untuk pemohon..."
           />
         </div>
@@ -67,7 +67,7 @@
           size="sm"
           :disabled="!isValid || loading"
           @click="handleSubmit"
-          class="gap-1.5 bg-[#3b49f5] hover:bg-[#2f3ce0] text-white"
+          class="gap-1.5 bg-[#ff6565] hover:bg-[#fa5252] text-white"
         >
           <Loader2 v-if="loading" class="w-4 h-4 animate-spin" />
           <CheckCircle2 v-else class="w-4 h-4" />

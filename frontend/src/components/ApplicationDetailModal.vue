@@ -62,7 +62,7 @@
             <div
               v-for="doc in application.documents"
               :key="doc.id"
-              class="flex items-center justify-between p-3 border border-gray-200 rounded-lg hover:border-[#3b49f5]/50 transition-colors bg-white shadow-xs"
+              class="flex items-center justify-between p-3 border border-gray-200 rounded-lg hover:border-[#ff6565]/50 transition-colors bg-white shadow-xs"
             >
               <div class="flex items-center gap-3 min-w-0">
                 <div class="w-9 h-9 rounded-lg bg-red-50 text-red-600 flex items-center justify-center shrink-0">
@@ -157,7 +157,7 @@
             <Button
               v-if="statusVal === 'draft'"
               size="sm"
-              class="gap-1.5 bg-[#3b49f5] hover:bg-[#2f3ce0] text-white"
+              class="gap-1.5 bg-[#ff6565] hover:bg-[#fa5252] text-white"
               @click="$emit('submit-app', application)"
             >
               <Send class="w-3.5 h-3.5" />
@@ -180,7 +180,7 @@
             <Button
               v-if="statusVal === 'submitted' || statusVal === 'under_review'"
               size="sm"
-              class="gap-1.5 bg-[#3b49f5] hover:bg-[#2f3ce0] text-white"
+              class="gap-1.5 bg-[#ff6565] hover:bg-[#fa5252] text-white"
               @click="$emit('open-review', application)"
             >
               <CheckSquare class="w-3.5 h-3.5" />

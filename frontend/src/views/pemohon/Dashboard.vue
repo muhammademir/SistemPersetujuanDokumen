@@ -8,7 +8,7 @@
           Kelola dan pantau seluruh pengajuan dokumen kelayakan Anda
         </p>
       </div>
-      <Button as-child class="font-semibold gap-1.5 bg-[#3b49f5] hover:bg-[#2f3ce0] text-white shadow-sm h-9 px-4 text-[13px]">
+      <Button as-child class="font-semibold gap-1.5 bg-[#ff6565] hover:bg-[#fa5252] text-white shadow-sm h-9 px-4 text-[13px]">
         <router-link to="/pemohon/submit">
           <Plus class="w-4 h-4" />
           <span>Buat Permohonan Baru</span>
@@ -190,7 +190,7 @@
             :class="[
               'text-[12px] whitespace-nowrap h-7 px-2.5 gap-1.5',
               activeStatusFilter === tab.value
-                ? 'bg-[#3b49f5] hover:bg-[#2f3ce0] text-white'
+                ? 'bg-[#ff6565] hover:bg-[#fa5252] text-white'
                 : 'text-gray-500 hover:text-gray-900 hover:bg-gray-100'
             ]"
             @click="activeStatusFilter = tab.value"
@@ -235,7 +235,7 @@
           <p class="text-[12px] text-gray-400 max-w-[340px] mt-1 mb-4">
             Coba sesuaikan kata kunci pencarian atau pilih tab status yang lain.
           </p>
-          <Button as-child size="sm" class="gap-1.5 bg-[#3b49f5] hover:bg-[#2f3ce0] text-white">
+          <Button as-child size="sm" class="gap-1.5 bg-[#ff6565] hover:bg-[#fa5252] text-white">
             <router-link to="/pemohon/submit">
               <Plus class="w-3.5 h-3.5" />
               <span>Buat Permohonan Baru</span>
