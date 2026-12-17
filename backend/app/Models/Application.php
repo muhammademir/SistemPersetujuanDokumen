@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use App\Enums\ApplicationStatus;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\DB;
 
 class Application extends Model
 {
@@ -77,10 +78,17 @@ public function scopeSearch($query, ?string $term)
 {
     return $query->when($term, function ($q) use ($term) {
         $term = trim($term);
-        $q->where(function ($sub) use ($term) {
-            $sub->where('title', 'ilike', "%{$term}%")
-                ->orWhere('code', 'ilike', "%{$term}%")
-                ->orWhereHas('applicant', fn ($u) => $u->where('name', 'ilike', "%{$term}%"));
+        if ($term === '') {
+            return;
+        }
+
+        $escaped = addcslashes($term, '\\%_');
+        $operator = DB::connection()->getDriverName() === 'pgsql' ? 'ilike' : 'like';
+
+        $q->where(function ($sub) use ($escaped, $operator) {
+            $sub->where('title', $operator, "%{$escaped}%")
+                ->orWhere('code', $operator, "%{$escaped}%")
+                ->orWhereHas('applicant', fn ($u) => $u->where('name', $operator, "%{$escaped}%"));
         });
     });
 }

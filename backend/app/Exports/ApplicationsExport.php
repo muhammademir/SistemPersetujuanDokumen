@@ -5,6 +5,9 @@ namespace App\Exports;
 use App\Enums\ApplicationStatus;
 use App\Models\Application;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Builder as EloquentBuilder;
+use Illuminate\Database\Eloquent\Relations\Relation;
+use Illuminate\Database\Query\Builder;
 use Maatwebsite\Excel\Concerns\FromQuery;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
@@ -20,19 +23,23 @@ class ApplicationsExport implements FromQuery, WithHeadings, WithMapping, Should
         private User $user,
     ) {}
 
-    public function query()
+    public function query(): Builder|EloquentBuilder|Relation
     {
-        return Application::query()
-            ->with('applicant:id,name')
-            ->when(
-                $this->user->hasRole('pemohon'),
-                fn ($q) => $q->where('applicant_id', $this->user->id)
-            )
-            ->when(
-                $this->user->hasRole('penilai'),
-                fn ($q) => $q->where('status', '!=', ApplicationStatus::Draft->value)
-            )
-            ->status($this->filters['status'] ?? null);
+        $query = Application::query()
+            ->with('applicant:id,name');
+
+        if ($this->user->hasRole('pemohon')) {
+            $query->where('applicant_id', $this->user->id);
+        } elseif ($this->user->hasRole('penilai')) {
+            $query->where('status', '!=', ApplicationStatus::Draft->value);
+        } else {
+            // Fail closed if caller lacks a recognized visibility role.
+            $query->whereRaw('1 = 0');
+        }
+
+        return $query
+            ->status($this->filters['status'] ?? null)
+            ->orderBy('id');
     }
 
     public function headings(): array
@@ -52,9 +59,9 @@ class ApplicationsExport implements FromQuery, WithHeadings, WithMapping, Should
         ];
     }
 
-    /** Neutralize Excel/CSV formula injection (=, +, -, @). */
+    /** Neutralize Excel/CSV formula injection (=, +, -, @, leading whitespace/control chars). */
     private function safe(string $value): string
     {
-        return preg_match('/^[=+\-@]/', $value) === 1 ? "'".$value : $value;
+        return preg_match('/^[\s\x00-\x1f]*[=+\-@]/', $value) === 1 ? "'".$value : $value;
     }
 }

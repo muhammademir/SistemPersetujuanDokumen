@@ -10,6 +10,9 @@ use Illuminate\Validation\Rule;
 
 class ExportController extends Controller
 {
+    public const MAX_EXCEL_ROWS = 10000;
+    public const MAX_PDF_ROWS = 1000;
+
     public function applications(Request $request)
     {
         $validated = $request->validate([
@@ -25,6 +28,13 @@ class ExportController extends Controller
             ['status' => $validated['status'] ?? null],
             $request->user()
         );
+
+        $limit = $format === 'pdf' ? self::MAX_PDF_ROWS : self::MAX_EXCEL_ROWS;
+        if ($export->query()->count() > $limit) {
+            return response()->json([
+                'message' => "Jumlah data melebihi batas ekspor ({$limit} baris). Silakan filter berdasarkan status.",
+            ], 422);
+        }
 
         if ($format === 'pdf') {
             return $export->download('applications.pdf', \Maatwebsite\Excel\Excel::DOMPDF);

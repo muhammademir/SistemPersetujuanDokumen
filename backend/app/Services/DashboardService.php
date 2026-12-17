@@ -6,23 +6,33 @@ use App\Enums\ApplicationStatus;
 use App\Models\Application;
 use App\Models\User;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 
 class DashboardService
 {
     public function summary(User $user): array
     {
+        if ($user->hasRole('pemohon')) {
+            $scope = fn ($q) => $q->where('applicant_id', $user->id);
+        } elseif ($user->hasRole('penilai')) {
+            $scope = fn ($q) => $q->where('status', '!=', ApplicationStatus::Draft->value);
+        } else {
+            abort(403, 'Akses tidak diizinkan untuk role ini.');
+        }
+
         $key = "dashboard:summary:{$user->id}";
 
-        $fetchData = function () use ($user) {
-            $isPemohon = $user->hasRole('pemohon');
-
-            $scope = function ($q) use ($user, $isPemohon) {
-                if ($isPemohon) {
-                    $q->where('applicant_id', $user->id);
-                } else {
-                    // Penilai: exclude drafts (same visibility as application index)
-                    $q->where('status', '!=', ApplicationStatus::Draft->value);
-                }
+        $fetchData = function () use ($scope) {
+            $driver = DB::connection()->getDriverName();
+            $periodExpr = match ($driver) {
+                'sqlite' => "strftime('%Y-%m', created_at)",
+                'mysql', 'mariadb' => "DATE_FORMAT(created_at, '%Y-%m')",
+                default => "TO_CHAR(created_at, 'YYYY-MM')",
+            };
+            $avgDaysExpr = match ($driver) {
+                'sqlite' => 'AVG(julianday(decided_at) - julianday(submitted_at))',
+                'mysql', 'mariadb' => 'AVG(TIMESTAMPDIFF(SECOND, submitted_at, decided_at) / 86400)',
+                default => 'AVG(EXTRACT(EPOCH FROM (decided_at - submitted_at)) / 86400)',
             };
 
             $byStatus = Application::query()
@@ -34,7 +44,7 @@ class DashboardService
                 ->all();
 
             $monthly = Application::query()
-                ->selectRaw("TO_CHAR(created_at, 'YYYY-MM') as period, COUNT(*) as total")
+                ->selectRaw("{$periodExpr} as period, COUNT(*) as total")
                 ->tap($scope)
                 ->where('created_at', '>=', now()->subMonths(12))
                 ->groupBy('period')
@@ -44,8 +54,9 @@ class DashboardService
 
             $avgDays = Application::query()
                 ->whereNotNull('decided_at')
+                ->whereNotNull('submitted_at')
                 ->tap($scope)
-                ->selectRaw('AVG(EXTRACT(EPOCH FROM (decided_at - submitted_at)) / 86400) as avg_days')
+                ->selectRaw("{$avgDaysExpr} as avg_days")
                 ->value('avg_days');
 
             return [

@@ -13,7 +13,7 @@ use App\Http\Resources\UserResource;
 
 Route::get('/user', function (Request $request) {
     return new UserResource($request->user()->load('roles'));
-})->middleware('auth:sanctum');
+})->middleware(['auth:sanctum', 'active']);
 
 Route::prefix('v1')->group(function () {
     Route::post('register', [AuthController::class, 'register'])
@@ -21,22 +21,24 @@ Route::prefix('v1')->group(function () {
     Route::post('login', [AuthController::class, 'login'])
         ->middleware('throttle:login');
 
-    Route::middleware('auth:sanctum')->group(function () {
+    Route::middleware(['auth:sanctum', 'active'])->group(function () {
         Route::get('me',      [AuthController::class, 'me']);
         Route::post('logout', [AuthController::class, 'logout']);
 
         Route::apiResource('applications', ApplicationController::class);
         Route::post('applications/{application}/submit',   [ApplicationController::class, 'submit']);
-        Route::post('applications/{application}/documents',[DocumentController::class, 'store']);
+        Route::post('applications/{application}/documents',[DocumentController::class, 'store'])
+            ->middleware('throttle:uploads');
 
         Route::middleware('role:penilai')->group(function () {
             Route::post('applications/{application}/review', [ReviewController::class, 'store']);
             Route::get('reviews/history',                    [ReviewController::class, 'history']);
         });
 
-        Route::get('dashboard/summary', [DashboardController::class, 'summary']);
+        Route::get('dashboard/summary', [DashboardController::class, 'summary'])
+            ->middleware('permission:dashboard.view');
 
-        Route::middleware('permission:export.data')->group(function () {
+        Route::middleware(['permission:export.data', 'throttle:exports'])->group(function () {
             Route::get('export/applications', [ExportController::class, 'applications']);
         });
     });

@@ -9,6 +9,7 @@ use App\Models\ApplicationStatusLog;
 use App\Models\User;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 class ApplicationService
 {
@@ -48,17 +49,23 @@ class ApplicationService
      */
     public function update(Application $application, array $data): Application
     {
-        if (! in_array($application->status, [ApplicationStatus::Draft, ApplicationStatus::RevisionRequired], true)) {
-            throw new TransitionNotAllowedException(
-                'Permohonan hanya dapat diubah saat berstatus draft atau perlu revisi.'
-            );
-        }
+        $application = DB::transaction(function () use ($application, $data) {
+            $application = Application::lockForUpdate()->findOrFail($application->id);
 
-        $application->update([
-            'title'         => $data['title'] ?? $application->title,
-            'description'   => array_key_exists('description', $data) ? $data['description'] : $application->description,
-            'document_type' => $data['document_type'] ?? $application->document_type,
-        ]);
+            if (! in_array($application->status, [ApplicationStatus::Draft, ApplicationStatus::RevisionRequired], true)) {
+                throw new TransitionNotAllowedException(
+                    'Permohonan hanya dapat diubah saat berstatus draft atau perlu revisi.'
+                );
+            }
+
+            $application->update([
+                'title'         => $data['title'] ?? $application->title,
+                'description'   => array_key_exists('description', $data) ? $data['description'] : $application->description,
+                'document_type' => $data['document_type'] ?? $application->document_type,
+            ]);
+
+            return $application;
+        });
 
         $this->flushDashboardCache();
 
@@ -107,13 +114,25 @@ class ApplicationService
 
     public function delete(Application $application): void
     {
-        if ($application->status !== ApplicationStatus::Draft) {
-            throw new TransitionNotAllowedException(
-                'Hanya permohonan berstatus draft yang dapat dihapus.'
-            );
-        }
+        $documentPaths = DB::transaction(function () use ($application) {
+            $application = Application::lockForUpdate()->findOrFail($application->id);
 
-        $application->delete();
+            if ($application->status !== ApplicationStatus::Draft) {
+                throw new TransitionNotAllowedException(
+                    'Hanya permohonan berstatus draft yang dapat dihapus.'
+                );
+            }
+
+            $paths = $application->documents()->pluck('path')->all();
+            $application->documents()->delete();
+            $application->delete();
+
+            return $paths;
+        });
+
+        if ($documentPaths !== []) {
+            Storage::disk('local')->delete($documentPaths);
+        }
 
         $this->flushDashboardCache();
     }
